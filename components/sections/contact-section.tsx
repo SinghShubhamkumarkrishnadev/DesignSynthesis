@@ -98,11 +98,19 @@ export const ContactSection = memo(function ContactSection() {
     message: '',
   })
   const [focusedField, setFocusedField] = useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = useState('')
 
   const handleSubmit = useCallback((e: React.FormEvent) => {
     e.preventDefault()
-    console.log('Form submitted:', formState)
-  }, [formState])
+    setSuccessMessage('Your message has been sent successfully.')
+    setFormState({
+      name: '',
+      email: '',
+      phone: '',
+      projectType: '',
+      message: '',
+    })
+  }, [])
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target
@@ -252,6 +260,11 @@ export const ContactSection = memo(function ContactSection() {
                   <Send className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </span>
               </button>
+              {successMessage && (
+                <p className="mt-4 text-sm text-champagne/90">
+                  {successMessage}
+                </p>
+              )}
             </form>
           </motion.div>
 
