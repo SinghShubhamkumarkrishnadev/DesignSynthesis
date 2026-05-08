@@ -5,6 +5,7 @@ import { SmoothScrollProvider } from '@/components/providers/smooth-scroll'
 import { LoadingScreen } from '@/components/sections/loading-screen'
 import { Navigation } from '@/components/sections/navigation'
 import { HeroSection } from '@/components/sections/hero-section'
+import { ScrollTopButton } from '@/components/ui/scroll-top-button'
 
 // Lazy load below-the-fold sections for better initial performance
 const PhilosophySection = lazy(() => import('@/components/sections/philosophy-section').then(mod => ({ default: mod.PhilosophySection })))
@@ -40,6 +41,7 @@ export default function Home() {
       >
         {/* Navigation */}
         <Navigation />
+        <ScrollTopButton />
 
         {/* Hero Section - Exterior Entrance (loaded immediately) */}
         <HeroSection />

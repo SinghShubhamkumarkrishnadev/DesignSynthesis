@@ -1,8 +1,8 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useCallback, memo } from 'react'
-import { ArrowUp, Instagram, Linkedin } from 'lucide-react'
+import { memo } from 'react'
+import { Instagram, Linkedin } from 'lucide-react'
 
 const footerLinks = {
   navigation: [
@@ -94,10 +94,6 @@ const FooterLinkList = memo(function FooterLinkList({
 })
 
 export const FooterSection = memo(function FooterSection() {
-  const scrollToTop = useCallback(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [])
-
   return (
     <footer className="relative bg-charcoal pt-24 pb-8 overflow-hidden">
       {/* Ambient glow - static */}
@@ -200,17 +196,6 @@ export const FooterSection = memo(function FooterSection() {
             <p className="text-stone/60 text-xs tracking-wide text-center max-w-md italic">
               &ldquo;Designing spaces that balance research, emotion, functionality, and nature.&rdquo;
             </p>
-
-            {/* Back to Top */}
-            <button
-              onClick={scrollToTop}
-              className="group flex items-center gap-2 text-stone text-xs tracking-[0.2em] uppercase hover:text-cream transition-colors"
-            >
-              Back to Top
-              <span className="w-8 h-8 flex items-center justify-center border border-cream/10 group-hover:border-champagne/30 transition-colors">
-                <ArrowUp className="w-4 h-4 group-hover:-translate-y-1 transition-transform" />
-              </span>
-            </button>
           </div>
         </div>
       </div>
