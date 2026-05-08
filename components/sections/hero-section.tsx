@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef, memo, useMemo, useState, useEffect } from 'react'
 import { ArrowDown } from 'lucide-react'
+import { toast } from 'sonner'
 
 // Memoized particle component to prevent re-renders
 const Particle = memo(function Particle({ style, delay, duration }: { style: React.CSSProperties; delay: number; duration: number }) {
@@ -212,6 +213,9 @@ export const HeroSection = memo(function HeroSection() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 1.8 }}
+              onClick={() => toast.info('Interactive Space Explorer - Coming Soon!', {
+                description: 'We\'re developing an immersive 3D space exploration experience. Navigate through our projects virtually.',
+              })}
               className="group relative px-10 py-4 border border-champagne/40 text-cream font-sans text-sm tracking-[0.2em] uppercase overflow-hidden transition-all duration-500 hover:border-champagne hover:bg-champagne hover:text-charcoal"
             >
               Explore Spaces

@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import { useState, useCallback, memo } from 'react'
 import { MapPin, Phone, Mail, Clock, Send, Instagram, Linkedin } from 'lucide-react'
+import { toast } from 'sonner'
 
 // Memoized form input
 const FormInput = memo(function FormInput({
@@ -98,11 +99,12 @@ export const ContactSection = memo(function ContactSection() {
     message: '',
   })
   const [focusedField, setFocusedField] = useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = useState('')
 
   const handleSubmit = useCallback((e: React.FormEvent) => {
     e.preventDefault()
-    setSuccessMessage('Your message has been sent successfully.')
+    toast.success('Message Sent Successfully!', {
+      description: 'Thank you for your inquiry. We\'ll get back to you within 24 hours.',
+    })
     setFormState({
       name: '',
       email: '',
@@ -260,11 +262,6 @@ export const ContactSection = memo(function ContactSection() {
                   <Send className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </span>
               </button>
-              {successMessage && (
-                <p className="mt-4 text-sm text-champagne/90">
-                  {successMessage}
-                </p>
-              )}
             </form>
           </motion.div>
 

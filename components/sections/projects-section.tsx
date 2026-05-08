@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRef, useState, memo, useCallback } from 'react'
 import { ArrowRight, Maximize2 } from 'lucide-react'
+import { toast } from 'sonner'
 
 const projects = [
   {
@@ -81,6 +82,18 @@ const ProjectCard = memo(function ProjectCard({
   onHover: () => void;
   onLeave: () => void;
 }) {
+  const handleViewProject = useCallback(() => {
+    toast.info(`${project.title} - Coming Soon!`, {
+      description: "We're currently building detailed project pages. Stay tuned for updates.",
+    })
+  }, [project.title])
+
+  const handleExpandView = useCallback(() => {
+    toast.info('Full-Screen Gallery View - Coming Soon!', {
+      description: 'We\'re developing an immersive full-screen gallery experience for detailed project exploration.',
+    })
+  }, [])
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 50 }}
@@ -157,7 +170,10 @@ const ProjectCard = memo(function ProjectCard({
                   </span>
                 ))}
               </div>
-              <button className="flex items-center gap-2 text-champagne text-sm group/btn">
+              <button 
+                onClick={handleViewProject}
+                className="flex items-center gap-2 text-champagne text-sm group/btn"
+              >
                 <span className="tracking-[0.1em] uppercase">View Project</span>
                 <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
               </button>
@@ -166,11 +182,14 @@ const ProjectCard = memo(function ProjectCard({
         </div>
 
         {/* Expand icon */}
-        <div className={`absolute top-6 right-6 w-10 h-10 flex items-center justify-center bg-white/10 text-white transition-all duration-300 ${
-          isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-80'
-        }`}>
+        <button 
+          onClick={handleExpandView}
+          className={`absolute top-6 right-6 w-10 h-10 flex items-center justify-center bg-white/10 text-white transition-all duration-300 hover:bg-white/20 ${
+            isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-80'
+          }`}
+        >
           <Maximize2 className="w-4 h-4" />
-        </div>
+        </button>
       </div>
     </motion.div>
   )
@@ -190,6 +209,11 @@ export const ProjectsSection = memo(function ProjectsSection() {
 
   const handleProjectHover = useCallback((id: number) => () => setActiveProject(id), [])
   const handleProjectLeave = useCallback(() => setActiveProject(null), [])
+  const handleViewAllProjects = useCallback(() => {
+    toast.info('Projects Gallery - Coming Soon!', {
+      description: 'We\'re building a comprehensive projects gallery with detailed case studies and interactive experiences.',
+    })
+  }, [])
 
   return (
     <section 
@@ -256,7 +280,10 @@ export const ProjectsSection = memo(function ProjectsSection() {
           transition={{ duration: 0.8 }}
           className="text-center mt-16"
         >
-          <button className="group inline-flex items-center gap-4 px-8 py-4 border border-border hover:border-accent text-foreground font-sans text-sm tracking-[0.2em] uppercase transition-all duration-500">
+          <button 
+            onClick={handleViewAllProjects}
+            className="group inline-flex items-center gap-4 px-8 py-4 border border-border hover:border-accent text-foreground font-sans text-sm tracking-[0.2em] uppercase transition-all duration-500"
+          >
             <span>View All Projects</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform duration-300" />
           </button>

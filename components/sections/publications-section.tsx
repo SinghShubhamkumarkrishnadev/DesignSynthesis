@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import { useState, useEffect, useCallback, memo } from 'react'
 import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react'
+import { toast } from 'sonner'
 
 const publications = [
   {
@@ -79,7 +80,12 @@ const PublicationCard = memo(function PublicationCard({
           {pub.description}
         </p>
 
-        <button className="flex items-center gap-2 text-accent text-sm group/link">
+        <button 
+          onClick={() => toast.info(`${pub.name} Feature - Coming Soon!`, {
+            description: 'We\'re preparing detailed publication features and case studies. Check back soon for exclusive content.',
+          })}
+          className="flex items-center gap-2 text-accent text-sm group/link"
+        >
           <span className="tracking-[0.1em] uppercase">Read Feature</span>
           <ExternalLink className="w-4 h-4 group-hover/link:translate-x-1 group-hover/link:-translate-y-1 transition-transform" />
         </button>
