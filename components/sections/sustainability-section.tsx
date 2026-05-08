@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { useRef, memo, useMemo } from 'react'
+import { useRef, memo, useMemo, useState, useEffect } from 'react'
 import { Leaf, Droplets, Sun, Wind, Recycle, TreeDeciduous } from 'lucide-react'
 
 const sustainabilityPrinciples = [
@@ -49,7 +49,7 @@ const FloatingLeaf = memo(function FloatingLeaf({ style, delay }: { style: React
   )
 })
 
-// Generate leaves once outside component
+// Generate leaves function
 const generateLeaves = () => {
   return Array.from({ length: 8 }, (_, i) => ({ // Reduced from 12
     id: i,
@@ -121,8 +121,12 @@ export const SustainabilitySection = memo(function SustainabilitySection() {
   const treeY = useTransform(scrollYProgress, [0, 1], ['30%', '-10%'])
   const leafOpacity = useTransform(scrollYProgress, [0.2, 0.5], [0, 1])
 
-  // Memoize leaves
-  const leaves = useMemo(() => generateLeaves(), [])
+  // State for leaves to generate on client
+  const [leaves, setLeaves] = useState<any[]>([])
+
+  useEffect(() => {
+    setLeaves(generateLeaves())
+  }, [])
 
   return (
     <section 

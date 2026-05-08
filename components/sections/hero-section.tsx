@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { useRef, memo, useMemo } from 'react'
+import { useRef, memo, useMemo, useState, useEffect } from 'react'
 import { ArrowDown } from 'lucide-react'
 
 // Memoized particle component to prevent re-renders
@@ -24,7 +24,7 @@ const Star = memo(function Star({ style, delay, duration }: { style: React.CSSPr
   )
 })
 
-// Generate particles once outside component to prevent recreation
+// Generate particles function
 const generateParticles = (count: number) => {
   return Array.from({ length: count }, (_, i) => ({
     id: i,
@@ -116,14 +116,19 @@ export const HeroSection = memo(function HeroSection() {
   // Gate animations using CSS transforms
   const gateProgress = useTransform(scrollYProgress, [0.1, 0.5], [0, 100])
 
-  // Memoize particles and stars
-  const particles = useMemo(() => generateParticles(12), []) // Reduced from 20
-  const stars = useMemo(() => generateStars(15), []) // Reduced from 30
+  // State for particles and stars to generate on client
+  const [particles, setParticles] = useState<any[]>([])
+  const [stars, setStars] = useState<any[]>([])
+
+  useEffect(() => {
+    setParticles(generateParticles(12))
+    setStars(generateStars(15))
+  }, [])
 
   return (
     <section ref={containerRef} className="relative h-[200vh]">
       {/* Sticky Container */}
-      <div className="sticky top-0 h-screen overflow-hidden">
+      <div className="sticky top-0 h-screen overflow-hidden relative">
         {/* Background Image with Parallax - GPU accelerated */}
         <motion.div 
           style={{ y, scale, willChange: 'transform' }}
