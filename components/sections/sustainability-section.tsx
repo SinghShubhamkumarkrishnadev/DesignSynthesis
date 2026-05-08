@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { useRef } from 'react'
+import { useRef, memo, useMemo } from 'react'
 import { Leaf, Droplets, Sun, Wind, Recycle, TreeDeciduous } from 'lucide-react'
 
 const sustainabilityPrinciples = [
@@ -37,7 +37,80 @@ const sustainabilityPrinciples = [
   },
 ]
 
-export function SustainabilitySection() {
+// Memoized floating leaf - using CSS animation instead of Framer
+const FloatingLeaf = memo(function FloatingLeaf({ style, delay }: { style: React.CSSProperties; delay: number }) {
+  return (
+    <div
+      className="absolute animate-float-leaf"
+      style={{ ...style, animationDelay: `${delay}s` }}
+    >
+      <Leaf className="w-4 h-4 text-accent/30" />
+    </div>
+  )
+})
+
+// Generate leaves once outside component
+const generateLeaves = () => {
+  return Array.from({ length: 8 }, (_, i) => ({ // Reduced from 12
+    id: i,
+    left: `${Math.random() * 100}%`,
+    top: `${Math.random() * 100}%`,
+    delay: Math.random() * 5,
+  }))
+}
+
+// Memoized principle card
+const PrincipleCard = memo(function PrincipleCard({ 
+  principle, 
+  index 
+}: { 
+  principle: typeof sustainabilityPrinciples[0]; 
+  index: number 
+}) {
+  const Icon = principle.icon
+  
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-30px' }}
+      transition={{ duration: 0.6, delay: index * 0.1 }}
+      className="group relative p-8 bg-background border border-border hover:border-accent/30 transition-colors duration-500"
+    >
+      {/* Icon */}
+      <div className="w-14 h-14 mb-6 flex items-center justify-center border border-accent/30 text-accent group-hover:bg-accent/10 transition-colors duration-500">
+        <Icon className="w-6 h-6" />
+      </div>
+
+      {/* Content */}
+      <h3 className="font-serif text-xl text-foreground mb-3 tracking-wide">
+        {principle.title}
+      </h3>
+      <p className="text-muted-foreground text-sm leading-relaxed">
+        {principle.description}
+      </p>
+
+      {/* Decorative corner */}
+      <div className="absolute bottom-0 right-0 w-12 h-12 border-r border-b border-accent/10 group-hover:border-accent/30 transition-colors duration-500" />
+    </motion.div>
+  )
+})
+
+// Memoized organic shape
+const OrganicShape = memo(function OrganicShape({ y, opacity }: { y: ReturnType<typeof useTransform>; opacity: ReturnType<typeof useTransform> }) {
+  return (
+    <motion.div
+      style={{ y, opacity, willChange: 'transform, opacity' }}
+      className="absolute -right-32 top-1/4 w-[500px] h-[500px] opacity-[0.03] hidden lg:block"
+    >
+      <svg viewBox="0 0 200 200" fill="currentColor" className="text-accent">
+        <path d="M100 0C120 40 180 60 180 100C180 160 140 200 100 200C60 200 20 160 20 100C20 60 80 40 100 0Z" />
+      </svg>
+    </motion.div>
+  )
+})
+
+export const SustainabilitySection = memo(function SustainabilitySection() {
   const containerRef = useRef<HTMLDivElement>(null)
   
   const { scrollYProgress } = useScroll({
@@ -48,51 +121,32 @@ export function SustainabilitySection() {
   const treeY = useTransform(scrollYProgress, [0, 1], ['30%', '-10%'])
   const leafOpacity = useTransform(scrollYProgress, [0.2, 0.5], [0, 1])
 
+  // Memoize leaves
+  const leaves = useMemo(() => generateLeaves(), [])
+
   return (
     <section 
       ref={containerRef}
-      className="relative bg-card py-32 overflow-hidden"
+      className="relative bg-card py-32 overflow-hidden contain-layout"
     >
-      {/* Animated Nature Background */}
+      {/* Animated Nature Background - reduced particle count */}
       <div className="absolute inset-0 overflow-hidden">
-        {/* Floating leaves */}
-        {[...Array(12)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              y: [0, 30, 0],
-              x: [0, Math.random() * 20 - 10, 0],
-              rotate: [0, 360],
-              opacity: [0.1, 0.3, 0.1],
-            }}
-            transition={{
-              duration: 8 + Math.random() * 4,
-              repeat: Infinity,
-              delay: Math.random() * 5,
-            }}
-          >
-            <Leaf className="w-4 h-4 text-accent/30" />
-          </motion.div>
+        {/* Floating leaves - reduced count, CSS animations */}
+        {leaves.map((leaf) => (
+          <FloatingLeaf
+            key={leaf.id}
+            style={{ left: leaf.left, top: leaf.top }}
+            delay={leaf.delay}
+          />
         ))}
 
-        {/* Organic shapes */}
-        <motion.div
-          style={{ y: treeY, opacity: leafOpacity }}
-          className="absolute -right-32 top-1/4 w-[500px] h-[500px] opacity-[0.03]"
-        >
-          <svg viewBox="0 0 200 200" fill="currentColor" className="text-accent">
-            <path d="M100 0C120 40 180 60 180 100C180 160 140 200 100 200C60 200 20 160 20 100C20 60 80 40 100 0Z" />
-          </svg>
-        </motion.div>
+        {/* Organic shape - memoized */}
+        <OrganicShape y={treeY} opacity={leafOpacity} />
 
+        {/* Tree sketch - simplified, hidden on mobile */}
         <motion.div
-          style={{ y: treeY }}
-          className="absolute -left-20 bottom-0 w-[300px] h-[400px] opacity-[0.05]"
+          style={{ y: treeY, willChange: 'transform' }}
+          className="absolute -left-20 bottom-0 w-[300px] h-[400px] opacity-[0.05] hidden md:block"
         >
           <svg viewBox="0 0 100 150" fill="none" stroke="currentColor" className="text-accent" strokeWidth="0.5">
             <path d="M50 150V80" />
@@ -127,7 +181,7 @@ export function SustainabilitySection() {
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 1, delay: 0.3 }}
-            className="w-24 h-[1px] bg-accent mx-auto mb-8"
+            className="w-24 h-[1px] bg-accent mx-auto mb-8 origin-center"
           />
 
           <p className="max-w-2xl mx-auto text-muted-foreground leading-relaxed">
@@ -139,34 +193,7 @@ export function SustainabilitySection() {
         {/* Principles Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {sustainabilityPrinciples.map((principle, index) => (
-            <motion.div
-              key={principle.title}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="group relative p-8 bg-background border border-border hover:border-accent/30 transition-all duration-500"
-            >
-              {/* Icon */}
-              <motion.div
-                whileHover={{ scale: 1.1, rotate: 5 }}
-                transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                className="w-14 h-14 mb-6 flex items-center justify-center border border-accent/30 text-accent group-hover:bg-accent/10 transition-colors duration-500"
-              >
-                <principle.icon className="w-6 h-6" />
-              </motion.div>
-
-              {/* Content */}
-              <h3 className="font-serif text-xl text-foreground mb-3 tracking-wide">
-                {principle.title}
-              </h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                {principle.description}
-              </p>
-
-              {/* Decorative corner */}
-              <div className="absolute bottom-0 right-0 w-12 h-12 border-r border-b border-accent/10 group-hover:border-accent/30 transition-colors duration-500" />
-            </motion.div>
+            <PrincipleCard key={principle.title} principle={principle} index={index} />
           ))}
         </div>
 
@@ -178,15 +205,15 @@ export function SustainabilitySection() {
           transition={{ duration: 1, delay: 0.3 }}
           className="mt-20 text-center"
         >
-          <div className="inline-flex items-center gap-8">
-            <div className="w-16 h-[1px] bg-accent/30" />
+          <div className="inline-flex items-center gap-8 flex-wrap justify-center">
+            <div className="w-16 h-[1px] bg-accent/30 hidden sm:block" />
             <blockquote className="font-serif text-xl md:text-2xl text-foreground/80 italic max-w-2xl">
               &ldquo;Architecture should speak of its time and place, but yearn for timelessness.&rdquo;
             </blockquote>
-            <div className="w-16 h-[1px] bg-accent/30" />
+            <div className="w-16 h-[1px] bg-accent/30 hidden sm:block" />
           </div>
         </motion.div>
       </div>
     </section>
   )
-}
+})

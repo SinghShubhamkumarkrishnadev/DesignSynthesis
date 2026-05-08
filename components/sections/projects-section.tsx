@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { useRef, useState, memo, useCallback } from 'react'
 import { ArrowRight, Maximize2 } from 'lucide-react'
 
 const projects = [
@@ -13,7 +13,6 @@ const projects = [
     year: '2024',
     description: 'A contemporary residence that seamlessly blends indoor and outdoor living spaces, featuring natural materials and sustainable design principles.',
     materials: ['Exposed Concrete', 'Walnut Wood', 'Natural Stone'],
-    image: '/projects/villa-1.jpg',
     color: 'from-amber-900/80',
   },
   {
@@ -24,7 +23,6 @@ const projects = [
     year: '2023',
     description: 'A 12-story corporate headquarters designed to maximize natural light and promote employee wellbeing through biophilic design elements.',
     materials: ['Glass Facade', 'Steel Structure', 'Green Walls'],
-    image: '/projects/corporate-1.jpg',
     color: 'from-slate-800/80',
   },
   {
@@ -35,7 +33,6 @@ const projects = [
     year: '2024',
     description: 'A boutique wellness resort integrating traditional Rajasthani architecture with modern luxury amenities and sustainable practices.',
     materials: ['Local Sandstone', 'Reclaimed Teak', 'Handmade Tiles'],
-    image: '/projects/retreat-1.jpg',
     color: 'from-rose-900/80',
   },
   {
@@ -46,7 +43,6 @@ const projects = [
     year: '2023',
     description: 'A multi-family residential complex featuring extensive rooftop gardens, rainwater harvesting, and community spaces that foster connection.',
     materials: ['Recycled Brick', 'Bamboo Screens', 'Green Terraces'],
-    image: '/projects/garden-1.jpg',
     color: 'from-emerald-900/80',
   },
   {
@@ -57,7 +53,6 @@ const projects = [
     year: '2022',
     description: 'A vibrant market space celebrating local artisans, designed with flexible vendor stalls and dynamic lighting that changes throughout the day.',
     materials: ['Exposed Brick', 'Industrial Steel', 'Terracotta'],
-    image: '/projects/market-1.jpg',
     color: 'from-orange-900/80',
   },
   {
@@ -68,12 +63,120 @@ const projects = [
     year: '2024',
     description: 'An educational facility designed around the principles of mindful learning, with quiet study spaces, collaborative zones, and nature immersion areas.',
     materials: ['White Concrete', 'Timber Louvers', 'Courtyard Gardens'],
-    image: '/projects/learning-1.jpg',
     color: 'from-blue-900/80',
   },
 ]
 
-export function ProjectsSection() {
+// Memoized project card
+const ProjectCard = memo(function ProjectCard({ 
+  project, 
+  index,
+  isActive,
+  onHover,
+  onLeave
+}: { 
+  project: typeof projects[0]; 
+  index: number;
+  isActive: boolean;
+  onHover: () => void;
+  onLeave: () => void;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 50 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-50px' }}
+      transition={{ duration: 0.8, delay: index * 0.1 }}
+      onMouseEnter={onHover}
+      onMouseLeave={onLeave}
+      className={`group relative cursor-pointer ${
+        index === 0 ? 'md:col-span-2 md:row-span-2' : ''
+      } ${index === 3 ? 'lg:col-span-2' : ''}`}
+    >
+      <div className={`relative overflow-hidden bg-muted ${
+        index === 0 ? 'aspect-[4/3] md:aspect-[16/10]' : 'aspect-[4/3]'
+      }`}>
+        {/* Project Image Placeholder with Gradient */}
+        <div
+          className={`absolute inset-0 bg-gradient-to-br ${project.color} to-charcoal transition-transform duration-600 ${
+            isActive ? 'scale-105' : 'scale-100'
+          }`}
+          style={{ willChange: isActive ? 'transform' : 'auto' }}
+        >
+          {/* Architectural pattern overlay - static */}
+          <div className="absolute inset-0 opacity-20">
+            <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
+              <line x1="0" y1="0" x2="100" y2="100" stroke="white" strokeWidth="0.2" />
+              <line x1="100" y1="0" x2="0" y2="100" stroke="white" strokeWidth="0.2" />
+              <rect x="20" y="20" width="60" height="60" stroke="white" strokeWidth="0.3" fill="none" />
+              <circle cx="50" cy="50" r="20" stroke="white" strokeWidth="0.2" fill="none" />
+            </svg>
+          </div>
+          
+          {/* Simulated room interior shapes */}
+          <div className="absolute inset-0 flex items-end justify-center p-8 opacity-30">
+            <div className="w-full max-w-[200px] h-32 bg-white/10" />
+          </div>
+        </div>
+
+        {/* Content Overlay */}
+        <div className="absolute inset-0 flex flex-col justify-between p-6 md:p-8">
+          {/* Top: Category & Year */}
+          <div className="flex justify-between items-start">
+            <span className="px-3 py-1 bg-white/10 text-white text-xs tracking-[0.1em] uppercase">
+              {project.category}
+            </span>
+            <span className="text-white/60 text-sm">{project.year}</span>
+          </div>
+
+          {/* Bottom: Project Info */}
+          <div>
+            <div className={`transition-all duration-300 ${isActive ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-90'}`}>
+              <h3 className={`font-serif text-white mb-2 tracking-wide ${
+                index === 0 ? 'text-3xl md:text-4xl' : 'text-xl md:text-2xl'
+              }`}>
+                {project.title}
+              </h3>
+              <p className="text-white/70 text-sm mb-4">{project.location}</p>
+            </div>
+
+            {/* Expanded content on hover */}
+            <div className={`overflow-hidden transition-all duration-400 ${
+              isActive ? 'max-h-[200px] opacity-100' : 'max-h-0 opacity-0'
+            }`}>
+              <p className="text-white/80 text-sm leading-relaxed mb-4 line-clamp-3">
+                {project.description}
+              </p>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {project.materials.map((material) => (
+                  <span 
+                    key={material}
+                    className="px-2 py-1 bg-white/10 text-white/70 text-xs"
+                  >
+                    {material}
+                  </span>
+                ))}
+              </div>
+              <button className="flex items-center gap-2 text-champagne text-sm group/btn">
+                <span className="tracking-[0.1em] uppercase">View Project</span>
+                <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Expand icon */}
+        <div className={`absolute top-6 right-6 w-10 h-10 flex items-center justify-center bg-white/10 text-white transition-all duration-300 ${
+          isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-80'
+        }`}>
+          <Maximize2 className="w-4 h-4" />
+        </div>
+      </div>
+    </motion.div>
+  )
+})
+
+export const ProjectsSection = memo(function ProjectsSection() {
   const containerRef = useRef<HTMLDivElement>(null)
   const [activeProject, setActiveProject] = useState<number | null>(null)
 
@@ -85,13 +188,16 @@ export function ProjectsSection() {
   const headerY = useTransform(scrollYProgress, [0, 0.3], ['50px', '0px'])
   const headerOpacity = useTransform(scrollYProgress, [0, 0.2], [0, 1])
 
+  const handleProjectHover = useCallback((id: number) => () => setActiveProject(id), [])
+  const handleProjectLeave = useCallback(() => setActiveProject(null), [])
+
   return (
     <section 
       ref={containerRef}
       id="projects" 
-      className="relative bg-background py-32 overflow-hidden"
+      className="relative bg-background py-32 overflow-hidden contain-layout"
     >
-      {/* Background texture */}
+      {/* Background texture - simplified */}
       <div className="absolute inset-0 opacity-[0.02]">
         <div className="absolute inset-0" style={{
           backgroundImage: `radial-gradient(circle at 2px 2px, currentColor 1px, transparent 0)`,
@@ -102,7 +208,7 @@ export function ProjectsSection() {
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         {/* Section Header */}
         <motion.div
-          style={{ y: headerY, opacity: headerOpacity }}
+          style={{ y: headerY, opacity: headerOpacity, willChange: 'transform, opacity' }}
           className="text-center mb-20"
         >
           <span className="inline-block text-xs tracking-[0.4em] text-muted-foreground uppercase mb-6">
@@ -119,7 +225,7 @@ export function ProjectsSection() {
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 1, delay: 0.3 }}
-            className="w-24 h-[1px] bg-accent mx-auto mb-8"
+            className="w-24 h-[1px] bg-accent mx-auto mb-8 origin-center"
           />
 
           <p className="max-w-2xl mx-auto text-muted-foreground leading-relaxed">
@@ -131,115 +237,14 @@ export function ProjectsSection() {
         {/* Projects Grid - Asymmetric Masonry Layout */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {projects.map((project, index) => (
-            <motion.div
+            <ProjectCard 
               key={project.id}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: index * 0.1 }}
-              onHoverStart={() => setActiveProject(project.id)}
-              onHoverEnd={() => setActiveProject(null)}
-              className={`group relative cursor-pointer ${
-                index === 0 ? 'md:col-span-2 md:row-span-2' : ''
-              } ${index === 3 ? 'lg:col-span-2' : ''}`}
-            >
-              <div className={`relative overflow-hidden bg-muted ${
-                index === 0 ? 'aspect-[4/3] md:aspect-[16/10]' : 'aspect-[4/3]'
-              }`}>
-                {/* Project Image Placeholder with Gradient */}
-                <motion.div
-                  animate={{
-                    scale: activeProject === project.id ? 1.05 : 1,
-                  }}
-                  transition={{ duration: 0.6 }}
-                  className={`absolute inset-0 bg-gradient-to-br ${project.color} to-charcoal`}
-                >
-                  {/* Architectural pattern overlay */}
-                  <div className="absolute inset-0 opacity-20">
-                    <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
-                      <line x1="0" y1="0" x2="100" y2="100" stroke="white" strokeWidth="0.2" />
-                      <line x1="100" y1="0" x2="0" y2="100" stroke="white" strokeWidth="0.2" />
-                      <rect x="20" y="20" width="60" height="60" stroke="white" strokeWidth="0.3" fill="none" />
-                      <circle cx="50" cy="50" r="20" stroke="white" strokeWidth="0.2" fill="none" />
-                    </svg>
-                  </div>
-                  
-                  {/* Simulated room interior shapes */}
-                  <div className="absolute inset-0 flex items-end justify-center p-8 opacity-30">
-                    <div className="w-full max-w-[200px] h-32 bg-white/10 backdrop-blur-sm" />
-                  </div>
-                </motion.div>
-
-                {/* Content Overlay */}
-                <div className="absolute inset-0 flex flex-col justify-between p-6 md:p-8">
-                  {/* Top: Category & Year */}
-                  <div className="flex justify-between items-start">
-                    <span className="px-3 py-1 bg-white/10 backdrop-blur-sm text-white text-xs tracking-[0.1em] uppercase">
-                      {project.category}
-                    </span>
-                    <span className="text-white/60 text-sm">{project.year}</span>
-                  </div>
-
-                  {/* Bottom: Project Info */}
-                  <div>
-                    <motion.div
-                      animate={{
-                        y: activeProject === project.id ? 0 : 10,
-                        opacity: activeProject === project.id ? 1 : 0.9,
-                      }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      <h3 className={`font-serif text-white mb-2 tracking-wide ${
-                        index === 0 ? 'text-3xl md:text-4xl' : 'text-xl md:text-2xl'
-                      }`}>
-                        {project.title}
-                      </h3>
-                      <p className="text-white/70 text-sm mb-4">{project.location}</p>
-                    </motion.div>
-
-                    {/* Expanded content on hover */}
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{
-                        opacity: activeProject === project.id ? 1 : 0,
-                        height: activeProject === project.id ? 'auto' : 0,
-                      }}
-                      transition={{ duration: 0.4 }}
-                      className="overflow-hidden"
-                    >
-                      <p className="text-white/80 text-sm leading-relaxed mb-4 line-clamp-3">
-                        {project.description}
-                      </p>
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {project.materials.map((material) => (
-                          <span 
-                            key={material}
-                            className="px-2 py-1 bg-white/10 text-white/70 text-xs"
-                          >
-                            {material}
-                          </span>
-                        ))}
-                      </div>
-                      <button className="flex items-center gap-2 text-champagne text-sm group/btn">
-                        <span className="tracking-[0.1em] uppercase">View Project</span>
-                        <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-                      </button>
-                    </motion.div>
-                  </div>
-                </div>
-
-                {/* Expand icon */}
-                <motion.div
-                  animate={{
-                    opacity: activeProject === project.id ? 1 : 0,
-                    scale: activeProject === project.id ? 1 : 0.8,
-                  }}
-                  className="absolute top-6 right-6 w-10 h-10 flex items-center justify-center bg-white/10 backdrop-blur-sm text-white"
-                >
-                  <Maximize2 className="w-4 h-4" />
-                </motion.div>
-              </div>
-            </motion.div>
+              project={project}
+              index={index}
+              isActive={activeProject === project.id}
+              onHover={handleProjectHover(project.id)}
+              onLeave={handleProjectLeave}
+            />
           ))}
         </div>
 
@@ -259,4 +264,4 @@ export function ProjectsSection() {
       </div>
     </section>
   )
-}
+})

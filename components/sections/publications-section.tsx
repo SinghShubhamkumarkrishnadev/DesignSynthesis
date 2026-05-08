@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { useRef } from 'react'
+import { useRef, memo } from 'react'
 import { ExternalLink } from 'lucide-react'
 
 const publications = [
@@ -42,9 +42,71 @@ const publications = [
   },
 ]
 
-export function PublicationsSection() {
+// Memoized background pattern
+const GridPattern = memo(function GridPattern() {
+  return (
+    <div className="absolute inset-0 opacity-[0.03]">
+      <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="editorial-grid" width="80" height="80" patternUnits="userSpaceOnUse">
+            <path d="M 80 0 L 0 0 0 80" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-foreground" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#editorial-grid)" />
+      </svg>
+    </div>
+  )
+})
+
+// Memoized publication card
+const PublicationCard = memo(function PublicationCard({ 
+  pub, 
+  index 
+}: { 
+  pub: typeof publications[0]; 
+  index: number 
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-30px' }}
+      transition={{ duration: 0.6, delay: index * 0.1 }}
+      className="group relative flex-shrink-0 w-[300px] md:w-[400px]"
+    >
+      <div className="relative p-8 md:p-10 bg-background border border-border hover:border-accent/50 transition-colors duration-500 h-full">
+        {/* Publication Logo Placeholder */}
+        <div className="mb-8 h-16 flex items-center">
+          <span className="font-serif text-2xl md:text-3xl text-foreground tracking-wide group-hover:text-accent transition-colors duration-500">
+            {pub.name}
+          </span>
+        </div>
+
+        {/* Publication Type */}
+        <span className="inline-block px-3 py-1 bg-muted text-muted-foreground text-xs tracking-[0.1em] uppercase mb-4">
+          {pub.type}
+        </span>
+
+        {/* Description */}
+        <p className="text-muted-foreground leading-relaxed mb-6">
+          {pub.description}
+        </p>
+
+        {/* Link */}
+        <button className="flex items-center gap-2 text-accent text-sm group/link">
+          <span className="tracking-[0.1em] uppercase">Read Feature</span>
+          <ExternalLink className="w-4 h-4 group-hover/link:translate-x-1 group-hover/link:-translate-y-1 transition-transform" />
+        </button>
+
+        {/* Decorative corner */}
+        <div className="absolute top-0 right-0 w-16 h-16 border-r border-t border-accent/10 group-hover:border-accent/30 transition-colors duration-500" />
+      </div>
+    </motion.div>
+  )
+})
+
+export const PublicationsSection = memo(function PublicationsSection() {
   const containerRef = useRef<HTMLDivElement>(null)
-  const scrollContainerRef = useRef<HTMLDivElement>(null)
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -57,19 +119,10 @@ export function PublicationsSection() {
     <section 
       ref={containerRef}
       id="publications" 
-      className="relative bg-secondary py-32 overflow-hidden"
+      className="relative bg-secondary py-32 overflow-hidden contain-layout"
     >
-      {/* Background Pattern */}
-      <div className="absolute inset-0 opacity-[0.03]">
-        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="editorial-grid" width="80" height="80" patternUnits="userSpaceOnUse">
-              <path d="M 80 0 L 0 0 0 80" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-foreground" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#editorial-grid)" />
-        </svg>
-      </div>
+      {/* Background Pattern - memoized */}
+      <GridPattern />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         {/* Section Header */}
@@ -94,7 +147,7 @@ export function PublicationsSection() {
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 1, delay: 0.3 }}
-            className="w-24 h-[1px] bg-accent mx-auto mb-8"
+            className="w-24 h-[1px] bg-accent mx-auto mb-8 origin-center"
           />
 
           <p className="max-w-2xl mx-auto text-muted-foreground leading-relaxed">
@@ -107,47 +160,11 @@ export function PublicationsSection() {
       {/* Horizontal Scrolling Publications */}
       <div className="relative">
         <motion.div
-          ref={scrollContainerRef}
-          style={{ x }}
+          style={{ x, willChange: 'transform' }}
           className="flex gap-6 px-6"
         >
           {publications.map((pub, index) => (
-            <motion.div
-              key={pub.name}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="group relative flex-shrink-0 w-[300px] md:w-[400px]"
-            >
-              <div className="relative p-8 md:p-10 bg-background border border-border hover:border-accent/50 transition-all duration-500 h-full">
-                {/* Publication Logo Placeholder */}
-                <div className="mb-8 h-16 flex items-center">
-                  <span className="font-serif text-2xl md:text-3xl text-foreground tracking-wide group-hover:text-accent transition-colors duration-500">
-                    {pub.name}
-                  </span>
-                </div>
-
-                {/* Publication Type */}
-                <span className="inline-block px-3 py-1 bg-muted text-muted-foreground text-xs tracking-[0.1em] uppercase mb-4">
-                  {pub.type}
-                </span>
-
-                {/* Description */}
-                <p className="text-muted-foreground leading-relaxed mb-6">
-                  {pub.description}
-                </p>
-
-                {/* Link */}
-                <button className="flex items-center gap-2 text-accent text-sm group/link">
-                  <span className="tracking-[0.1em] uppercase">Read Feature</span>
-                  <ExternalLink className="w-4 h-4 group-hover/link:translate-x-1 group-hover/link:-translate-y-1 transition-transform" />
-                </button>
-
-                {/* Decorative corner */}
-                <div className="absolute top-0 right-0 w-16 h-16 border-r border-t border-accent/10 group-hover:border-accent/30 transition-colors duration-500" />
-              </div>
-            </motion.div>
+            <PublicationCard key={pub.name} pub={pub} index={index} />
           ))}
         </motion.div>
       </div>
@@ -167,4 +184,4 @@ export function PublicationsSection() {
       </div>
     </section>
   )
-}
+})

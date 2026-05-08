@@ -243,3 +243,199 @@ html.lenis, html.lenis body {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15),
               0 12px 25px -8px rgba(0, 0, 0, 0.1);
 }
+
+/* ============================================
+   PERFORMANCE-OPTIMIZED CSS ANIMATIONS
+   Using CSS animations instead of JS for GPU acceleration
+   ============================================ */
+
+/* CSS containment for better performance */
+.contain-layout {
+  contain: layout style;
+}
+
+/* Line drawing animation for loading screen */
+.animate-draw-line {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: drawLine 2s ease-in-out forwards;
+}
+
+@keyframes drawLine {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Fade in animation */
+.animate-fade-in {
+  opacity: 0;
+  animation: fadeIn 1s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Text appear animation with letter spacing */
+.animate-text-appear {
+  opacity: 0;
+  letter-spacing: 0.5em;
+  animation: textAppear 1.5s ease-out forwards;
+}
+
+@keyframes textAppear {
+  to {
+    opacity: 1;
+    letter-spacing: 0.3em;
+  }
+}
+
+/* Floating particle animation - GPU accelerated */
+.animate-float-particle {
+  animation: floatParticle 5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes floatParticle {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translateY(-30px);
+    opacity: 0.5;
+  }
+}
+
+/* Floating leaf animation */
+.animate-float-leaf {
+  animation: floatLeaf 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes floatLeaf {
+  0%, 100% {
+    transform: translateY(0) translateX(0) rotate(0deg);
+    opacity: 0.1;
+  }
+  25% {
+    transform: translateY(15px) translateX(10px) rotate(90deg);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translateY(30px) translateX(-5px) rotate(180deg);
+    opacity: 0.2;
+  }
+  75% {
+    transform: translateY(15px) translateX(-10px) rotate(270deg);
+    opacity: 0.3;
+  }
+}
+
+/* Twinkle animation for stars */
+.animate-twinkle {
+  animation: twinkle 3s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Glow pulse animation - simplified, no filter */
+.animate-glow-pulse {
+  animation: glowPulse 4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Slow bounce for scroll indicator */
+.animate-bounce-slow {
+  animation: bounceSlow 1.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes bounceSlow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  .animate-float-particle,
+  .animate-float-leaf,
+  .animate-twinkle,
+  .animate-glow-pulse,
+  .animate-bounce-slow {
+    animation: none;
+  }
+}
+
+/* Mobile performance optimizations */
+@media (max-width: 768px) {
+  .animate-float-particle,
+  .animate-float-leaf {
+    animation-duration: 10s; /* Slower animations on mobile */
+  }
+  
+  /* Reduce blur on mobile */
+  .backdrop-blur-lg {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  
+  .backdrop-blur-md {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  
+  .blur-2xl {
+    filter: blur(32px);
+  }
+  
+  .blur-3xl {
+    filter: blur(48px);
+  }
+}
+
+/* GPU acceleration hints for animated elements */
+.will-change-transform {
+  will-change: transform;
+}
+
+.will-change-opacity {
+  will-change: opacity;
+}
+
+/* Radial gradient utility */
+.bg-gradient-radial {
+  background: radial-gradient(ellipse at center, var(--tw-gradient-stops));
+}

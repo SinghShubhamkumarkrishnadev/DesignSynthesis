@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, AnimatePresence } from 'framer-motion'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback, memo } from 'react'
 import { ChevronLeft, ChevronRight, Quote } from 'lucide-react'
 
 const testimonials = [
@@ -21,7 +21,7 @@ const testimonials = [
   },
   {
     id: 3,
-    quote: "The team&apos;s commitment to sustainability without compromising on luxury is remarkable. Our retreat has become a benchmark for eco-conscious hospitality design in Rajasthan.",
+    quote: "The team's commitment to sustainability without compromising on luxury is remarkable. Our retreat has become a benchmark for eco-conscious hospitality design in Rajasthan.",
     author: "Anjali Singh",
     role: "Director, Lotus Wellness",
     location: "Udaipur",
@@ -42,7 +42,82 @@ const stats = [
   { value: '25+', label: 'Design Awards' },
 ]
 
-export function TestimonialsSection() {
+// Memoized stat card
+const StatCard = memo(function StatCard({ stat, index }: { stat: typeof stats[0]; index: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.6, delay: index * 0.1 }}
+      className="text-center p-6 bg-cream/5 border border-cream/10"
+    >
+      <span className="block font-serif text-4xl md:text-5xl text-champagne mb-2">
+        {stat.value}
+      </span>
+      <span className="text-xs tracking-[0.2em] text-stone uppercase">
+        {stat.label}
+      </span>
+    </motion.div>
+  )
+})
+
+// Memoized testimonial content
+const TestimonialContent = memo(function TestimonialContent({ 
+  testimonial 
+}: { 
+  testimonial: typeof testimonials[0] 
+}) {
+  return (
+    <div className="w-full text-center px-8 md:px-16">
+      <blockquote className="font-serif text-xl md:text-2xl lg:text-3xl text-cream leading-relaxed mb-8 italic">
+        &ldquo;{testimonial.quote}&rdquo;
+      </blockquote>
+
+      <div className="flex flex-col items-center gap-2">
+        <span className="font-serif text-lg text-champagne">
+          {testimonial.author}
+        </span>
+        <span className="text-sm text-stone">
+          {testimonial.role}
+        </span>
+        <span className="text-xs tracking-[0.2em] text-stone/60 uppercase">
+          {testimonial.location}
+        </span>
+      </div>
+    </div>
+  )
+})
+
+// Memoized navigation dots
+const NavigationDots = memo(function NavigationDots({ 
+  count, 
+  currentIndex, 
+  onSelect 
+}: { 
+  count: number; 
+  currentIndex: number; 
+  onSelect: (index: number) => void 
+}) {
+  return (
+    <div className="flex gap-2">
+      {Array.from({ length: count }).map((_, index) => (
+        <button
+          key={index}
+          onClick={() => onSelect(index)}
+          className={`h-2 transition-all duration-300 ${
+            index === currentIndex 
+              ? 'bg-champagne w-8' 
+              : 'bg-cream/30 hover:bg-cream/50 w-2'
+          }`}
+          aria-label={`Go to testimonial ${index + 1}`}
+        />
+      ))}
+    </div>
+  )
+})
+
+export const TestimonialsSection = memo(function TestimonialsSection() {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [direction, setDirection] = useState(0)
 
@@ -54,7 +129,7 @@ export function TestimonialsSection() {
     return () => clearInterval(timer)
   }, [])
 
-  const navigate = (newDirection: number) => {
+  const navigate = useCallback((newDirection: number) => {
     setDirection(newDirection)
     setCurrentIndex((prev) => {
       if (newDirection === 1) {
@@ -62,7 +137,12 @@ export function TestimonialsSection() {
       }
       return prev === 0 ? testimonials.length - 1 : prev - 1
     })
-  }
+  }, [])
+
+  const handleDotSelect = useCallback((index: number) => {
+    setDirection(index > currentIndex ? 1 : -1)
+    setCurrentIndex(index)
+  }, [currentIndex])
 
   const variants = {
     enter: (direction: number) => ({
@@ -80,15 +160,15 @@ export function TestimonialsSection() {
   }
 
   return (
-    <section className="relative bg-charcoal py-32 overflow-hidden">
-      {/* Luxury Lounge Background */}
+    <section className="relative bg-charcoal py-32 overflow-hidden contain-layout">
+      {/* Luxury Lounge Background - simplified */}
       <div className="absolute inset-0">
-        {/* Ambient lighting effect */}
+        {/* Ambient lighting effect - static gradient */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px]">
-          <div className="w-full h-full bg-gradient-radial from-champagne/5 via-transparent to-transparent rounded-full blur-3xl" />
+          <div className="w-full h-full bg-gradient-radial from-champagne/5 via-transparent to-transparent rounded-full blur-2xl" />
         </div>
 
-        {/* Subtle grid pattern */}
+        {/* Subtle grid pattern - static */}
         <div className="absolute inset-0 opacity-[0.02]">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -124,7 +204,7 @@ export function TestimonialsSection() {
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 1, delay: 0.3 }}
-            className="w-24 h-[1px] bg-champagne mx-auto"
+            className="w-24 h-[1px] bg-champagne mx-auto origin-center"
           />
         </motion.div>
 
@@ -143,23 +223,9 @@ export function TestimonialsSection() {
                 animate="center"
                 exit="exit"
                 transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
-                className="w-full text-center px-8 md:px-16"
+                style={{ willChange: 'transform, opacity' }}
               >
-                <blockquote className="font-serif text-xl md:text-2xl lg:text-3xl text-cream leading-relaxed mb-8 italic">
-                  &ldquo;{testimonials[currentIndex].quote}&rdquo;
-                </blockquote>
-
-                <div className="flex flex-col items-center gap-2">
-                  <span className="font-serif text-lg text-champagne">
-                    {testimonials[currentIndex].author}
-                  </span>
-                  <span className="text-sm text-stone">
-                    {testimonials[currentIndex].role}
-                  </span>
-                  <span className="text-xs tracking-[0.2em] text-stone/60 uppercase">
-                    {testimonials[currentIndex].location}
-                  </span>
-                </div>
+                <TestimonialContent testimonial={testimonials[currentIndex]} />
               </motion.div>
             </AnimatePresence>
           </div>
@@ -168,34 +234,21 @@ export function TestimonialsSection() {
           <div className="flex items-center justify-center gap-6 mt-8">
             <button
               onClick={() => navigate(-1)}
-              className="p-3 border border-cream/20 text-cream/60 hover:text-cream hover:border-champagne/50 transition-all duration-300"
+              className="p-3 border border-cream/20 text-cream/60 hover:text-cream hover:border-champagne/50 transition-colors duration-300"
               aria-label="Previous testimonial"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
 
-            {/* Progress dots */}
-            <div className="flex gap-2">
-              {testimonials.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => {
-                    setDirection(index > currentIndex ? 1 : -1)
-                    setCurrentIndex(index)
-                  }}
-                  className={`w-2 h-2 transition-all duration-300 ${
-                    index === currentIndex 
-                      ? 'bg-champagne w-8' 
-                      : 'bg-cream/30 hover:bg-cream/50'
-                  }`}
-                  aria-label={`Go to testimonial ${index + 1}`}
-                />
-              ))}
-            </div>
+            <NavigationDots 
+              count={testimonials.length}
+              currentIndex={currentIndex}
+              onSelect={handleDotSelect}
+            />
 
             <button
               onClick={() => navigate(1)}
-              className="p-3 border border-cream/20 text-cream/60 hover:text-cream hover:border-champagne/50 transition-all duration-300"
+              className="p-3 border border-cream/20 text-cream/60 hover:text-cream hover:border-champagne/50 transition-colors duration-300"
               aria-label="Next testimonial"
             >
               <ChevronRight className="w-5 h-5" />
@@ -212,24 +265,10 @@ export function TestimonialsSection() {
           className="grid grid-cols-2 md:grid-cols-4 gap-6"
         >
           {stats.map((stat, index) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="text-center p-6 bg-cream/5 border border-cream/10"
-            >
-              <span className="block font-serif text-4xl md:text-5xl text-champagne mb-2">
-                {stat.value}
-              </span>
-              <span className="text-xs tracking-[0.2em] text-stone uppercase">
-                {stat.label}
-              </span>
-            </motion.div>
+            <StatCard key={stat.label} stat={stat} index={index} />
           ))}
         </motion.div>
       </div>
     </section>
   )
-}
+})
